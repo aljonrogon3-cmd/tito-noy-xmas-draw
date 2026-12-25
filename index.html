@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f2922">
+  <meta name="description" content="Pick a number to reveal your Christmas prize in Tito Noy's Xmas Draw.">
+  <title>Tito Noy’s Xmas Draw 🎄</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, sans-serif;
+      color: #fff;
+      background: #0b1c17;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #1f4e3d, #0f2922 48%, #091512);
+    }
+    button { font: inherit; }
+    .app { width: min(100%, 430px); position: relative; z-index: 1; }
+    header { text-align: center; margin-bottom: 22px; }
+    .eyebrow {
+      display: inline-block;
+      padding: 7px 14px;
+      border: 1px solid #f8717180;
+      border-radius: 999px;
+      background: #dc26264d;
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1, h2, .prize { font-family: Fredoka, sans-serif; }
+    h1 {
+      margin: 12px 0 8px;
+      color: #fde68a;
+      font-size: clamp(29px, 8vw, 40px);
+      line-height: 1.1;
+    }
+    header p { margin: 0 auto; max-width: 340px; color: #d1fae5; font-size: 14px; line-height: 1.5; }
+    .badge {
+      margin: 0 0 14px;
+      padding: 11px;
+      border: 1px solid #fbbf2470;
+      border-radius: 15px;
+      background: #f59e0b26;
+      color: #fde68a;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    [hidden] { display: none !important; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .card {
+      min-height: 168px;
+      padding: 16px 10px;
+      border: 2px solid #fbbf24b3;
+      border-radius: 21px;
+      background: linear-gradient(145deg, #dc2626, #991b1b 80%);
+      color: #fff;
+      box-shadow: 0 10px 24px #0006;
+      cursor: pointer;
+      transition: transform .18s, filter .18s;
+    }
+    .card:hover:not(:disabled) { transform: translateY(-3px); filter: brightness(1.12); }
+    .card:focus-visible, .action:focus-visible, .reset:focus-visible {
+      outline: 3px solid #fde68a;
+      outline-offset: 3px;
+    }
+    .card:disabled { cursor: default; }
+    .number {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 10px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #fcd34d99;
+      border-radius: 50%;
+      background: #fbbf2433;
+      color: #fef3c7;
+      font: 700 46px Fredoka, sans-serif;
+    }
+    .card-hint { color: #fef3c7; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .card.revealed {
+      border-color: #fde68a;
+      background: linear-gradient(145deg, #059669, #065f46);
+      animation: reveal .45s ease-out;
+    }
+    .card.revealed.grand { color: #052e25; background: linear-gradient(145deg, #fde68a, #eab308); }
+    .card.revealed .number { width: auto; height: auto; border: 0; background: none; color: inherit; font-size: 31px; }
+    .card.revealed.grand .number { color: #052e25; }
+    .card-label { display: block; margin-bottom: 8px; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+    @keyframes reveal { from { transform: rotateY(70deg); opacity: .4; } to { transform: rotateY(0); opacity: 1; } }
+    .panel, .pool {
+      margin-top: 17px;
+      padding: 19px;
+      border: 1px solid #ffffff30;
+      border-radius: 22px;
+      background: #ffffff14;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+    .panel .congrats { margin: 0; color: #fcd34d; font-size: 11px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    h2 { margin: 5px 0; font-size: 34px; }
+    .picked { margin: 0; color: #d1fae5; font-size: 14px; }
+    .claim {
+      margin: 16px 0;
+      padding: 12px;
+      border: 1px solid #f8717150;
+      border-radius: 15px;
+      background: #450a0a80;
+      color: #fef3c7;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .action {
+      width: 100%;
+      padding: 13px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #fbbf24, #fde047, #f59e0b);
+      color: #052e25;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pool { padding: 14px; background: #0004; }
+    .pool-title { margin: 0 0 10px; color: #a7f3d0; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .amounts { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+    .amount {
+      padding: 6px 10px;
+      border: 1px solid #34d39955;
+      border-radius: 9px;
+      background: #064e3b;
+      color: #fde68a;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .pool-note { margin: 10px 0 0; color: #a7f3d099; font-size: 11px; }
+    footer { margin-top: 22px; color: #a7f3d080; text-align: center; font-size: 11px; }
+    .reset { padding: 0; border: 0; background: none; color: inherit; text-decoration: underline dotted; cursor: pointer; }
+    .toast {
+      position: fixed;
+      z-index: 2;
+      bottom: 20px;
+      left: 50%;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      padding: 11px 16px;
+      transform: translate(-50%, 20px);
+      border: 1px solid #fbbf2499;
+      border-radius: 999px;
+      background: #022c22;
+      color: #fef3c7;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s, transform .2s;
+    }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <span class="eyebrow">✨ Holiday Giveaway ✨</span>
+      <h1>🎄 Tito Noy’s Xmas Draw 🎁</h1>
+      <p id="subtitle">Pick <strong style="color:#fcd34d">ONE</strong> number to reveal your Christmas prize! (One draw per player)</p>
+    </header>
+
+    <p id="played-badge" class="badge" hidden>🔒 You already played! Here is your locked result.</p>
+    <section id="cards" class="grid" aria-label="Pick a number"></section>
+
+    <section id="result" class="panel" hidden aria-live="polite">
+      <p class="congrats">Congratulations!</p>
+      <h2 id="won-amount">You won ₱0! 🎉</h2>
+      <p id="picked-number" class="picked"></p>
+      <p class="claim">📸 <strong>Screenshot this</strong> and send it to <strong>Tito Noy</strong> to claim your prize! Merry Christmas! 🎄</p>
+      <button id="share" class="action" type="button">📋 Share / Copy Result</button>
+    </section>
+
+    <section id="pool" class="pool">
+      <p class="pool-title">Mystery Prizes Inside</p>
+      <div class="amounts">
+        <span class="amount">₱300</span><span class="amount">₱500</span>
+        <span class="amount">₱1,000 ⭐</span><span class="amount">₱300</span>
+      </div>
+      <p class="pool-note">Values shuffle automatically for every new player.</p>
+    </section>
+  </main>
+
+  <footer>
+    Made with ❤️ for Tito Noy’s Xmas Draw ·
+    <button id="reset" class="reset" type="button">Admin Reset</button>
+  </footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'tito_noy_xmas_draw_v1';
+      const PRIZES = [300, 1000, 500, 300];
+      const labels = [1, 2, 3, 4];
+      const $ = (id) => document.getElementById(id);
+      let state;
+      let toastTimer;
+
+      function newBoard() {
+        const board = [...PRIZES];
+        for (let i = board.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [board[i], board[j]] = [board[j], board[i]];
+        }
+        return { board, pickedIndex: null };
+      }
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (saved && Array.isArray(saved.board) && saved.board.length === 4 &&
+              saved.board.every((prize) => PRIZES.includes(prize)) &&
+              Number.isInteger(saved.pickedIndex) && saved.pickedIndex >= 0 && saved.pickedIndex < 4) {
+            return saved;
+          }
+        } catch (error) {
+          console.warn('Could not read the saved draw:', error);
+        }
+        return newBoard();
+      }
+
+      function formatPeso(amount) {
+        return `₱${amount.toLocaleString('en-PH')}`;
+      }
+
+      function render() {
+        const played = state.pickedIndex !== null;
+        $('cards').replaceChildren();
+        labels.forEach((number, index) => {
+          const prize = state.board[index];
+          const picked = played && index === state.pickedIndex;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'card' + (played ? ' revealed' : '');
+          if (played && prize === 1000) card.classList.add('grand');
+          card.disabled = played;
+          card.setAttribute('aria-label', played
+            ? `Number ${number}, ${formatPeso(prize)}${picked ? ', your prize' : ''}`
+            : `Pick number ${number}`);
+          if (played) {
+            card.innerHTML = `<span class="card-label">${picked ? (prize === 1000 ? 'GRAND PRIZE!' : 'YOUR PRIZE') : `NUMBER ${number}`}</span><span class="number">${formatPeso(prize)}</span><span class="card-hint">${picked ? `Number ${number} 🎉` : 'Prize revealed'}</span>`;
+          } else {
+            card.innerHTML = `<span class="number">${number}</span><span class="card-hint">🎁 Tap to Open</span>`;
+            card.addEventListener('click', () => pick(index));
+          }
+          $('cards').appendChild(card);
+        });
+
+        $('played-badge').hidden = !played;
+        $('pool').hidden = played;
+        $('result').hidden = !played;
+        if (played) {
+          const number = labels[state.pickedIndex];
+          const prize = state.board[state.pickedIndex];
+          $('won-amount').textContent = `You won ${formatPeso(prize)}! 🎉`;
+          $('picked-number').textContent = `You picked Number ${number}`;
+          $('subtitle').textContent = 'Here is your official draw result.';
+        } else {
+          $('subtitle').innerHTML = 'Pick <strong style="color:#fcd34d">ONE</strong> number to reveal your Christmas prize! (One draw per player)';
+        }
+      }
+
+      function pick(index) {
+        if (state.pickedIndex !== null) return;
+        state.pickedIndex = index;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (error) {
+          console.warn('Could not save the draw on this device:', error);
+          showToast('Could not save on this device. Screenshot your result!');
+        }
+        render();
+      }
+
+      function showToast(message) {
+        $('toast').textContent = message;
+        $('toast').classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+      }
+
+      $('share').addEventListener('click', async () => {
+        const number = labels[state.pickedIndex];
+        const prize = formatPeso(state.board[state.pickedIndex]);
+        const message = `I played Tito Noy's Xmas Draw and picked Number ${number} — I won ${prize}! Merry Christmas! 🎄`;
+        try {
+          await navigator.clipboard.writeText(message);
+          showToast('Result copied! Paste it into Messenger 🎄');
+        } catch (error) {
+          const field = document.createElement('textarea');
+          field.value = message;
+          field.setAttribute('readonly', '');
+          field.style.position = 'fixed';
+          field.style.opacity = '0';
+          document.body.appendChild(field);
+          field.select();
+          let copied = false;
+          try { copied = document.execCommand('copy'); } finally { field.remove(); }
+          showToast(copied ? 'Result copied! Paste it into Messenger 🎄' : 'Please screenshot your result instead!');
+        }
+      });
+
+      $('reset').addEventListener('click', () => {
+        if (!window.confirm('Reset this device’s saved draw and shuffle a fresh board?')) return;
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (error) {
+          console.warn('Could not clear the saved draw:', error);
+          showToast('Could not clear saved data on this device.');
+          return;
+        }
+        state = newBoard();
+        render();
+        showToast('Game reset! Board reshuffled.');
+      });
+
+      state = loadState();
+      render();
+    })();
+  </script>
+</body>
+</html>
